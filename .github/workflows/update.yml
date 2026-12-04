@@ -13,10 +13,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python scripts/scrape.py
+      - run: python shigaku-recruit-site/scripts/scrape.py
       - name: commit
         run: |
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"
-          git add data.json
+          git add shigaku-recruit-site/data.json
           git diff --cached --quiet || (git commit -m "data update" && git push)
