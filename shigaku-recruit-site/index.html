@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>私立高校 教員採用情報 教科別ビューア</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1d2330;--sub:#5d6678;--bd:#dde1e8;--ac:#1f6feb;--acbg:#e6f0ff;--red:#c62828;--new:#e65100;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151b;--card:#1b1f27;--tx:#e8ebf0;--sub:#9aa3b5;--bd:#2d3340;--ac:#6ea8ff;--acbg:#1d2b45;--red:#ff8a80;--new:#ffb74d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12151b;--card:#1b1f27;--tx:#e8ebf0;--sub:#9aa3b5;--bd:#2d3340;--ac:#6ea8ff;--acbg:#1d2b45;--red:#ff8a80;--new:#ffb74d;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 "Hiragino Sans","Noto Sans JP","Yu Gothic",Meiryo,sans-serif}
+.w{max-width:960px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0 0 4px}.sub{color:var(--sub);font-size:13px;margin:0 0 12px}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:4px 11px;font-size:13px;cursor:pointer}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}.chip small{opacity:.7;margin-left:3px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+select,input[type=text],textarea{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:6px 8px;font:inherit}
+input[type=text]{flex:1;min-width:140px}textarea{width:100%;box-sizing:border-box;height:90px;font-size:12px}
+button.b{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:7px 14px;font:inherit;cursor:pointer}
+button.g{background:none;color:var(--ac);border:1px solid var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
+.nm{font-weight:700}.pf{font-size:12px;color:var(--sub);margin-left:6px;font-weight:400}
+a.hp{font-size:13px;color:var(--ac);text-decoration:none;border:1px solid var(--ac);border-radius:8px;padding:2px 10px;white-space:nowrap}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.tg{font-size:12px;border-radius:6px;padding:1px 8px;background:var(--bg);border:1px solid var(--bd)}.tg.hit{background:var(--acbg);border-color:var(--ac);color:var(--ac);font-weight:700}
+.meta{font-size:13px;color:var(--sub);display:flex;flex-wrap:wrap;gap:4px 16px}.red{color:var(--red);font-weight:700}.nw{color:var(--new);font-weight:700}
+.note{font-size:13px;margin-top:6px;white-space:pre-wrap;word-break:break-word}
+h2{font-size:16px;margin:18px 0 8px;border-left:4px solid var(--ac);padding-left:8px}
+details summary{cursor:pointer;font-weight:700}.msg{font-size:13px;margin-top:6px}
+</style></head><body><div class="w">
+<h1>🏫 私立高校 教員採用情報 教科別ビューア</h1>
+<p class="sub">自動更新（毎日2回）。出典：<a href="https://www.shigaku.or.jp/employ/index.html" target="_blank" rel="noopener" style="color:var(--ac)">日本私学教育研究所 教職員募集情報</a>　※掲載日は同サイト上の「情報掲載日」です。詳細・お問い合わせは各校の公式HPで確認してください。</p>
+
+<div class="box" id="chg" style="display:none"></div>
+
+<div class="box">
+<div class="sub" style="margin:0 0 6px">教科（複数選択可・いずれかに該当）</div>
+<div class="chips" id="chips"></div>
+<div class="row">
+<select id="pref"></select>
+<input type="text" id="kw" placeholder="学校名・備考で絞り込み">
+<select id="sort"><option value="date">掲載日が新しい順</option><option value="dl">締切が近い順</option></select>
+</div>
+<div class="row">
+<label><input type="checkbox" id="hide" checked> 締切が過ぎた募集を除く</label><label><input type="checkbox" id="rec"> 直近3日の新着・更新のみ</label>
+<span class="chips"><button class="chip on" data-v="list">一覧</button><button class="chip" data-v="grp">教科別に表示</button></span>
+</div></div>
+
+<div class="sub" id="stat"></div>
+<div id="out"></div>
+</div>
+<script>
+const SUBJ=['国語','社会','数学','理科','英語','その他外国語','保健体育','音楽','美術','その他芸術','技術・家庭','情報','専門教育','養護','事務','その他'];
+const PREFS='北海道 青森県 岩手県 宮城県 秋田県 山形県 福島県 茨城県 栃木県 群馬県 埼玉県 千葉県 東京都 神奈川県 三重県 新潟県 富山県 石川県 福井県 山梨県 長野県 岐阜県 静岡県 愛知県 滋賀県 京都府 大阪府 兵庫県 奈良県 和歌山県 鳥取県 島根県 岡山県 広島県 山口県 徳島県 香川県 愛媛県 高知県 福岡県 佐賀県 長崎県 熊本県 大分県 宮崎県 鹿児島県 沖縄県 海外'.split(' ');
+const $=s=>document.querySelector(s),KEY='shigaku_recruit_v1';
+const S={items:[],at:'',sample:false,recent:false,sel:new Set(),pref:'',kw:'',hide:true,sort:'date',view:'list'};
+
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dt=s=>{const[a,b,c]=s.split('-');return new Date(+a,b-1,+c)};
+const t0=(()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())})();
+const days=s=>Math.round((dt(s)-t0)/864e5);
+const hasDl=x=>x.deadline&&x.deadline!=='随時';
+const expired=x=>hasDl(x)&&days(x.deadline)<0&&!/締切/.test(x.note);
+
+function parse(raw){
+ let t=raw;
+ if(/<(a|div|p|li|h\d)[\s>]/i.test(t)){
+  const d=new DOMParser().parseFromString(t,'text/html');
+  d.querySelectorAll('script,style,noscript').forEach(e=>e.remove());
+  d.querySelectorAll('a').forEach(a=>{if((a.textContent||'').includes('学校サイトへ'))a.textContent='\n§'+(a.getAttribute('href')||'')+'§学校サイトへ\n'});
+  d.querySelectorAll('*').forEach(e=>{if(!['A','B','STRONG','EM'].includes(e.tagName))e.append('\n')});
+  t=d.body.textContent;
+ }
+ const lines=t.replace(/\r/g,'').split('\n').map(s=>s.trim()).filter(Boolean);
+ const P=new Set(PREFS),FOOT=/^(日私教研について|Copyright|〒)/;
+ let pref='',cur=null,st='',prev='',out=[];
+ const fin=(name)=>{if(!cur)return;if(name&&cur._n[cur._n.length-1]===name)cur._n.pop();cur.note=cur._n.join(' ').slice(0,300);delete cur._n;out.push(cur);cur=null};
+ for(const l0 of lines){
+  const l=l0.replace(/^#+\s*/,'');
+  const m=l.match(/^§(.*)§学校サイトへ$/)||l.match(/^\[学校サイトへ\]\((.*)\)$/);
+  if(m||l==='学校サイトへ'){
+   const name=prev.replace(/^\[(.*)\]\(.*\)$/,'$1');fin(prev);
+   cur={pref,name,url:m?m[1]:'',subjects:[],date:'',deadline:'',_n:[]};st='pre';prev='';continue}
+  if(P.has(l)){fin();pref=l;prev=l;continue}
+  if(FOOT.test(l)){fin();prev=l;continue}
+  if(cur){
+   if(/^募集教科/.test(l)){st='subj';prev=l;continue}
+   if(st==='pre'){prev=l;continue}
+   if(st==='subj'&&!/情報掲載日/.test(l)){
+    l.split(/[\s、,]+/).forEach(s=>{s=s.replace(/※\d?/g,'');if(SUBJ.includes(s)&&!cur.subjects.includes(s))cur.subjects.push(s)});prev=l;continue}
+   let r=l;
+   const md=r.match(/情報掲載日[：:]\s*(\d{4})\/(\d{1,2})\/(\d{1,2})/);
+   if(md){cur.date=md[1]+'-'+pad(md[2])+'-'+pad(md[3]);r=r.replace(md[0],'');st='meta'}
+   const mk=r.match(/募集締切日[：:]\s*(随時|(\d{4})\/(\d{1,2})\/(\d{1,2}))/);
+   if(mk){cur.deadline=mk[1]==='随時'?'随時':mk[2]+'-'+pad(mk[3])+'-'+pad(mk[4]);r=r.replace(mk[0],'')}
+   r=r.trim();if(r)cur._n.push(r);
+  }
+  prev=l;
+ }
+ fin();
+ return out.filter(x=>x.subjects.length&&x.name);
+}
+
+function base(){
+ const k=S.kw.trim().toLowerCase();
+ return S.items.filter(x=>(!S.pref||x.pref===S.pref)&&(!k||(x.name+x.note).toLowerCase().includes(k))&&(!S.hide||!expired(x))&&(!S.recent||(x.changed_at&&days(x.changed_at)>=-3)));
+}
+function sorter(a,b){
+ if(S.sort==='dl'){const A=hasDl(a)?a.deadline:'9999',B=hasDl(b)?b.deadline:'9999';return A<B?-1:A>B?1:0}
+ return a.date<b.date?1:a.date>b.date?-1:0;
+}
+function card(x){
+ const nw=x.changed_at&&days(x.changed_at)>=-3,d=hasDl(x)?days(x.deadline):null;
+ const link=x.url||('https://www.google.com/search?q='+encodeURIComponent(x.name+' 教員採用'));
+ const dl=x.deadline==='随時'?'随時':hasDl(x)?x.deadline.replace(/-/g,'/')+(d>=0?'<span class="'+(d<=7?'red':'')+'">（あと'+d+'日）</span>':'（終了）'):'-';
+ return '<div class="card"><div class="top"><div><span class="nm">'+esc(x.name)+'</span><span class="pf">'+esc(x.pref)+'</span></div>'+
+ '<a class="hp" href="'+esc(link)+'" target="_blank" rel="noopener">'+(x.url?'公式HPへ':'HPを検索')+' ↗</a></div>'+
+ '<div class="tags">'+x.subjects.map(s=>'<span class="tg'+(S.sel.has(s)?' hit':'')+'">'+s+'</span>').join('')+'</div>'+
+ '<div class="meta"><span>掲載日：'+(x.date?x.date.replace(/-/g,'/'):'-')+(nw?' <span class="nw">新着・更新</span>':'')+'</span><span>締切：'+dl+'</span></div>'+
+ (x.note?'<div class="note">'+esc(x.note)+'</div>':'')+'</div>';
+}
+function render(){
+ const b=base(),cnt={};SUBJ.forEach(s=>cnt[s]=b.filter(x=>x.subjects.includes(s)).length);
+ $('#chips').innerHTML='<button class="chip'+(S.sel.size?'':' on')+'" data-s="">すべて<small>'+b.length+'</small></button>'+
+  SUBJ.map(s=>'<button class="chip'+(S.sel.has(s)?' on':'')+'" data-s="'+s+'">'+s+'<small>'+cnt[s]+'</small></button>').join('');
+ const list=b.filter(x=>!S.sel.size||x.subjects.some(s=>S.sel.has(s))).sort(sorter);
+ const latest=S.items.reduce((m,x)=>x.date>m?x.date:m,'');
+ $('#stat').innerHTML='検索結果：<b>'+list.length+'</b>校　／　データ：'+(S.items.length+'校（データ更新 '+esc(S.at)+'、最新掲載日 '+latest.replace(/-/g,'/')+'）');
+ if(!list.length){$('#out').innerHTML='<div class="box">該当する募集情報がありません。</div>';return}
+ if(S.view==='grp'){
+  $('#out').innerHTML=(S.sel.size?SUBJ.filter(s=>S.sel.has(s)):SUBJ).map(s=>{
+   const g=list.filter(x=>x.subjects.includes(s));
+   return g.length?'<h2>'+s+'（'+g.length+'校）</h2>'+g.map(card).join(''):''}).join('');
+ }else $('#out').innerHTML=list.map(card).join('');
+}
+$('#chips').onclick=e=>{const s=e.target.closest('.chip');if(!s)return;const v=s.dataset.s;if(!v)S.sel.clear();else S.sel.has(v)?S.sel.delete(v):S.sel.add(v);render()};
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{S.view=b.dataset.v;document.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===b));render()});
+$('#pref').onchange=e=>{S.pref=e.target.value;render()};
+$('#kw').oninput=e=>{S.kw=e.target.value;render()};
+$('#sort').onchange=e=>{S.sort=e.target.value;render()};
+$('#rec').onchange=e=>{S.recent=e.target.checked;render()};
+$('#hide').onchange=e=>{S.hide=e.target.checked;render()};
+function prefOpts(){const have=new Set(S.items.map(x=>x.pref));$('#pref').innerHTML='<option value="">全都道府県</option>'+PREFS.filter(p=>have.has(p)).map(p=>'<option>'+p+'</option>').join('')}
+fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
+ S.items=d.items;S.at=d.updated_at;prefOpts();render();
+ const L=d.last_changes;if(L&&L.list&&L.list.length){const b=$('#chg');b.style.display='';
+  b.innerHTML='<b>直近の変更（'+esc(L.at)+'検知・'+L.list.length+'件）</b>'+L.list.slice(0,30).map(c=>'<div class="msg">['+c.type+'] '+esc(c.name)+'（'+esc(c.pref)+'）'+esc(c.detail)+'</div>').join('')}
+}).catch(()=>{$('#out').innerHTML='<div class="box">data.json を読み込めませんでした。</div>'});
+</script></body></html>
